@@ -1,63 +1,70 @@
-# EverythingGadget API ⛳
+# EverythingGadget API
 
-![fork repository](https://res.cloudinary.com/dhqv8cxqz/image/upload/v1663888596/q0y7ghveufs50nyhznpe.png)
+![EverythingGadget](https://res.cloudinary.com/dhqv8cxqz/image/upload/v1663888596/q0y7ghveufs50nyhznpe.png)
 
-<table>
-<tr>
-<td>
-  This is a repository for the API of Everything-Gadgets, an E-Commerce website, where you may purchase your preferred electronics products.
-</td>
-</tr>
-</table>
+**REST API for an electronics e-commerce store: product catalogue with rich querying, auth, saved products, reviews, a blog, Paystack checkout and an AdminJS back-office.**
 
-## Tech Stack 🛠️
+![Node.js](https://img.shields.io/badge/Node.js-339933?logo=node.js&logoColor=white) ![Express](https://img.shields.io/badge/Express-000000?logo=express&logoColor=white) ![MongoDB](https://img.shields.io/badge/MongoDB-47A248?logo=mongodb&logoColor=white) ![Paystack](https://img.shields.io/badge/Paystack-00C3F7) ![Cloudinary](https://img.shields.io/badge/Cloudinary-3448C5?logo=cloudinary&logoColor=white)
 
-![NodeJS](https://img.shields.io/badge/node.js-6DA55F?style=for-the-badge&logo=node.js&logoColor=white) ![Express.js](https://img.shields.io/badge/express.js-%23404d59.svg?style=for-the-badge&logo=express&logoColor=%2361DAFB) ![MongoDB](https://img.shields.io/badge/MongoDB-%234ea94b.svg?style=for-the-badge&logo=mongodb&logoColor=white)
+📘 **[API documentation (Postman)](https://documenter.getpostman.com/view/24186009/2s93CHtuRV)** · Hosted API: currently offline (the Railway deployment was retired)
 
-## API Description
+## Features
 
-Click [here](https://documenter.getpostman.com/view/24186009/2s93CHtuRV) for the current api documentaion on Postman.
+- **Product catalogue**: filtering (including `gt/gte/lt/lte` operators), search, sorting, field selection and pagination through a reusable `APIFeatures` class. Also includes featured-products and aggregated product-stats endpoints
+- **Auth**: signup and login with JWT, password update, and forgot/reset-password emails (Pug templates via Nodemailer/SendGrid)
+- **Users**: profile management and saved (wishlist) products
+- **Reviews and blog**: product reviews, plus a blog whose write operations are admin-only
+- **Orders and checkout**: payment initialisation through **Paystack**
+- **Media**: image uploads to **Cloudinary** (Multer + streamifier)
+- **Admin panel**: **AdminJS** dashboard for users, products and blog posts (rich-text editor)
+- **Security**: Helmet, rate limiting on login, Mongo-injection sanitisation, XSS cleaning, HPP, a 20 KB body limit, compression and CORS
+- **Errors**: a central error controller with an operational `Problem` error type
 
-## Run locally
+## API at a glance
 
-1. Fork this repo
+| Resource | Base path | Highlights |
+| --- | --- | --- |
+| Products | `/api/v1/products` | CRUD, `/featured`, `/product-stats` |
+| Users | `/api/v1/users` | `/signup`, `/login`, `/forgotPassword`, `/resetPassword/:token`, `/profile`, `/saved/products` |
+| Orders | `/api/v1/orders` · `/api/v1/users/checkout` | Paystack checkout |
+| Reviews | `/api/v1/reviews` | per-product reviews |
+| Blogs | `/api/v1/blogs` | admin-only create, update and delete |
 
-2. Clone the project
+![API documentation](./docs/screenshots/api-docs.png)
 
-   ```bash
-      git clone your forked url
-   ```
+## Running locally
 
-3. Install dependencies using
+```bash
+git clone https://github.com/prosper20/everything-gadget.git
+cd everything-gadget
+npm install
+npm run dev        # or: npm run prod
+```
 
-   ```bash
-      npm install
-   ```
+### Environment variables
 
-4. Create a .env file in the root folder and set your environment variables
+| Variable | Purpose |
+| --- | --- |
+| `PORT`, `NODE_ENV` | server port and mode |
+| `MONGO_URI`, `MONGO_USER`, `MONGO_PASS`, `MONGO_DB` | MongoDB connection |
+| `JWT_SECRET`, `JWT_EXPIRES_IN`, `JWT_COOKIE_EXPIRES_IN` | auth tokens |
+| `CLOUD_NAME`, `CLOUD_API_KEY`, `CLOUD_API_SEC` | Cloudinary uploads |
+| `PAYSTACK_SK` | Paystack secret key |
+| `EMAIL_HOST`, `EMAIL_PORT`, `EMAIL_USERNAME`, `EMAIL_PASSWORD`, `EMAIL_FROM` | dev SMTP |
+| `SENDGRID_USERNAME`, `SENDGRID_PASSWORD` | production email |
 
-5. Run in either producton or development mode
+## Project structure
 
-   for development mode
+```
+app.js            # Express app, security middleware, AdminJS mount
+server.js         # DB connection and bootstrap
+routes/           # product, user, order, review, blog routers
+contorllers/      # route handlers and a generic handlerFactory
+models/           # Mongoose schemas
+utils/            # APIFeatures, catchAsync, email, Problem
+public/emails/    # Pug email templates
+```
 
-   ```bash
-      npm run dev
-   ```
+## Author
 
-   for production mode
-
-   ```bash
-      npm run prod
-   ```
-
-## Environment Variables
-
-To run this project, you will need to add the following environment variables to your .env file
-
-- `PORT` : port on which the server would run.
-- `MONGO_URI`: connection string for the mongodb database.
-- `MONGO_USER` : mongodb username.
-- `MONGO_PASS` : your mongodb password.
-- `NODE_ENV` : set to "development".
-- `JWT_SECRET` : secret for jwt token.
-- `JWT_EXPIRES_IN` : token duration eg "90d".
+**Bobson Prosper Paebi** · [GitHub](https://github.com/prosper20) · [LinkedIn](https://www.linkedin.com/in/bobson-prosper-paebi)
